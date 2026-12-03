@@ -70,8 +70,8 @@ export function offlineAnswer(question: string, locale: "en" | "bn"): string {
   }
   if (has("project", "built", "made", "app", "প্রজেক্ট", "অ্যাপ")) {
     return locale === "bn"
-      ? "প্রধান প্রজেক্ট: ParkFinity (স্মার্ট পার্কিং), WAVE (NASA 3D আর্থ), ExchangeBD (বাই/সেল/এক্সচেঞ্জ), KhaiKhai (ফুড ডেলিভারি), ClubHouse (বিশ্ববিদ্যালয় ক্লাব প্ল্যাটফর্ম), Fire Detection (কম্পিউটার ভিশন), Sky Cast (আবহাওয়া)।"
-      : "Key projects: ParkFinity (smart parking), WAVE (NASA 3D Earth), ExchangeBD (buy/sell/exchange), KhaiKhai (food delivery), ClubHouse (university club hub), Fire Detection (computer vision), and Sky Cast (weather).";
+      ? "প্রধান প্রজেক্ট: ParkFinity (স্মার্ট পার্কিং), WAVE (NASA 3D আর্থ), ExchangeBD (বাই/সেল/এক্সচেঞ্জ), KhaiKhai (ফুড ডেলিভারি), Algorithm Visualizer (Java DSA), Fire Detection (কম্পিউটার ভিশন), Sky Cast (আবহাওয়া)।"
+      : "Key projects: ParkFinity (smart parking), WAVE (NASA 3D Earth), ExchangeBD (buy/sell/exchange), KhaiKhai (food delivery), Algorithm Visualizer (Java DSA), Fire Detection (computer vision), and Sky Cast (weather).";
   }
   if (has("award", "honor", "achiev", "win", "won", "champion", "পুরস্কার", "অর্জন")) {
     return locale === "bn"
