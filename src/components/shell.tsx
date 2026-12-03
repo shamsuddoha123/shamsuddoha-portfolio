@@ -30,8 +30,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <Cursor />
       <ScrollProgress />
       <Navbar />
-      <main className="relative z-10">{children}</main>
-      <Footer />
+      {/* Hard mobile overflow guard guarantees zero horizontal panning on any phone */}
+      <div className="relative z-10 w-full max-w-[100vw] overflow-x-clip">
+        <main className="w-full min-w-0">{children}</main>
+        <Footer />
+      </div>
       <CommandPalette />
       <ChatWidget />
       <BootScreen />

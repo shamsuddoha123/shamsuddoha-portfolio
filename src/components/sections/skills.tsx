@@ -73,7 +73,7 @@ export default function Skills() {
       </div>
 
       {/* Dual counter-scrolling kinetic marquees */}
-      <div className="mt-14 space-y-3 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+      <div className="mt-14 w-full max-w-full space-y-3 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
         <div className="marquee-track gap-3 py-1">
           {[...rowA, ...rowA, ...rowA].map((item, i) => (
             <span

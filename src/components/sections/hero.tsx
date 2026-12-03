@@ -57,7 +57,7 @@ export default function Hero() {
     >
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 sm:gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
         {/* LEFT COLUMN — Kinetic Editorial Intro */}
-        <div className="order-2 text-center lg:order-1 lg:text-left">
+        <div className="order-2 min-w-0 w-full text-center lg:order-1 lg:text-left">
           {/* Status badge */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -65,7 +65,7 @@ export default function Hero() {
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="flex justify-center lg:justify-start"
           >
-            <span className="inline-flex items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-4 py-1.5 text-xs font-medium text-[var(--fg-soft)] shadow-sm backdrop-blur-md sm:text-sm">
+            <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[11px] font-medium text-[var(--fg-soft)] shadow-sm backdrop-blur-md sm:px-4 sm:text-sm">
               <MapPin size={14} className="text-[var(--accent)]" />
               <span>{profile.location[locale]}</span>
               <span className="h-3 w-px bg-[var(--border-strong)]" />
@@ -133,9 +133,11 @@ export default function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.36 }}
-            className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[var(--fg-soft)] lg:mx-0"
+            className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-[var(--fg-soft)] sm:text-base lg:mx-0"
           >
-            {profile.summary[locale].split(".").slice(0, 2).join(".") + "."}
+            {locale === "bn"
+              ? profile.summary.bn.split("। ").slice(0, 2).join("। ") + "।"
+              : profile.summary.en.split(". ").slice(0, 2).join(". ") + "."}
           </motion.p>
 
           {/* Magnetic CTAs */}
@@ -221,12 +223,12 @@ export default function Hero() {
           initial={{ opacity: 0, scale: 0.86, y: 24 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-          className="order-1 relative mx-auto my-4 flex w-full max-w-[240px] items-center justify-center sm:max-w-[320px] md:max-w-[360px] lg:order-2 lg:my-0 lg:max-w-[400px]"
+          className="order-1 relative mx-auto my-3 flex w-full min-w-0 max-w-[252px] items-center justify-center sm:max-w-[310px] md:max-w-[350px] lg:order-2 lg:my-0 lg:max-w-[390px]"
         >
           {/* Ambient back halo */}
           <div
             aria-hidden
-            className="pointer-events-none absolute -inset-4 rounded-full opacity-55 blur-2xl transition-opacity sm:-inset-6"
+            className="pointer-events-none absolute -inset-3 rounded-full opacity-55 blur-2xl transition-opacity sm:-inset-5"
             style={{
               background:
                 "radial-gradient(circle at 30% 30%, var(--glow), transparent 60%), radial-gradient(circle at 75% 75%, var(--glow-2), transparent 60%)",
@@ -236,14 +238,14 @@ export default function Hero() {
           {/* Outer counter-rotating architectural orbital rings */}
           <div
             aria-hidden
-            className="pointer-events-none absolute -inset-4 rounded-full border border-dashed border-[var(--accent)]/35 animate-spin-slow sm:-inset-6"
+            className="pointer-events-none absolute -inset-3 rounded-full border border-dashed border-[var(--accent)]/35 animate-spin-slow sm:-inset-5"
           >
             <span className="absolute -top-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-[var(--accent)] shadow-[0_0_12px_var(--accent)] sm:h-3 sm:w-3" />
           </div>
 
           <div
             aria-hidden
-            className="pointer-events-none absolute -inset-2 rounded-full border border-[var(--accent-2)]/30 animate-spin-reverse-slow sm:-inset-3"
+            className="pointer-events-none absolute -inset-1.5 rounded-full border border-[var(--accent-2)]/30 animate-spin-reverse-slow sm:-inset-2.5"
           >
             <span className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[var(--accent-2)] shadow-[0_0_10px_var(--accent-2)] sm:-bottom-1.5 sm:h-2.5 sm:w-2.5" />
           </div>
@@ -254,8 +256,8 @@ export default function Hero() {
             transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
             className="relative w-full"
           >
-            <Tilt max={12} className="group rounded-[2rem]">
-              <div className="relative rounded-[2rem] glass p-3 glow-ring">
+            <Tilt max={12} className="group rounded-[1.75rem] sm:rounded-[2rem]">
+              <div className="relative rounded-[1.75rem] glass p-2 glow-ring sm:rounded-[2rem] sm:p-3">
                 {/* Animated corner viewfinder reticles */}
                 <span className="pointer-events-none absolute -left-1.5 -top-1.5 h-5 w-5 rounded-tl-xl border-l-2 border-t-2 border-[var(--accent)] transition-transform duration-300 group-hover:-translate-x-1 group-hover:-translate-y-1" />
                 <span className="pointer-events-none absolute -right-1.5 -top-1.5 h-5 w-5 rounded-tr-xl border-r-2 border-t-2 border-[var(--accent-2)] transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
@@ -263,25 +265,27 @@ export default function Hero() {
                 <span className="pointer-events-none absolute -bottom-1.5 -right-1.5 h-5 w-5 rounded-br-xl border-b-2 border-r-2 border-[var(--accent)] transition-transform duration-300 group-hover:translate-x-1 group-hover:translate-y-1" />
 
                 {/* Studio portrait */}
-                <div className="relative aspect-square overflow-hidden rounded-[1.5rem] bg-[#0f172a]">
+                <div className="relative aspect-square overflow-hidden rounded-[1.3rem] bg-[#0f172a] sm:rounded-[1.5rem]">
                   <Image
                     src={profile.photo}
                     alt={profile.name.en}
                     fill
-                    sizes="(max-width: 640px) 320px, 420px"
+                    sizes="(max-width: 640px) 260px, 420px"
                     priority
                     className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                   />
                   {/* Subtle bottom cinematic gradient */}
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
 
-                  {/* Nameplate inside frame */}
-                  <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-black/45 px-3.5 py-2 text-white backdrop-blur-md">
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold leading-tight">{profile.name[locale]}</div>
-                      <div className="truncate font-mono text-[11px] text-white/75">Full Stack · Flutter · AI</div>
+                  {/* Nameplate inside frame — full visible text on even 320px screens */}
+                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-black/55 px-2.5 py-1.5 text-white backdrop-blur-md sm:bottom-3.5 sm:left-3.5 sm:right-3.5 sm:px-3.5 sm:py-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold leading-snug sm:text-sm">{profile.name[locale]}</div>
+                      <div className="font-mono text-[9.5px] leading-snug text-white/85 sm:text-[11px]">
+                        Full Stack · Flutter · AI
+                      </div>
                     </div>
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] sm:h-2.5 sm:w-2.5" />
                   </div>
                 </div>
               </div>

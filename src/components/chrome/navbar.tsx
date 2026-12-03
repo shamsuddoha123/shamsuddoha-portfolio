@@ -12,11 +12,13 @@ function NavIconBtn({
   onClick,
   onHover,
   label,
+  active = false,
   children,
 }: {
   onClick: () => void;
   onHover: () => void;
   label: string;
+  active?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -25,7 +27,11 @@ function NavIconBtn({
       onMouseEnter={onHover}
       aria-label={label}
       title={label}
-      className="tap-target grid h-9 w-9 place-items-center rounded-xl text-[var(--fg-soft)] transition hover:bg-[var(--accent)]/12 hover:text-[var(--accent)]"
+      className={`tap-target relative grid h-8 w-8 shrink-0 place-items-center rounded-xl transition sm:h-9 sm:w-9 ${
+        active
+          ? "bg-[var(--accent)]/12 text-[var(--accent)]"
+          : "text-[var(--fg-soft)] hover:bg-[var(--accent)]/12 hover:text-[var(--accent)]"
+      }`}
     >
       {children}
     </button>
@@ -88,17 +94,23 @@ export default function Navbar() {
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? "py-2.5" : "py-4"}`}
+        className={`fixed inset-x-0 top-0 z-50 w-full max-w-[100vw] px-2.5 transition-all duration-300 sm:px-4 ${
+          scrolled ? "py-2" : "py-3 sm:py-4"
+        }`}
       >
         <nav
-          className={`mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 transition-all duration-300 ${
-            scrolled ? "glass glow-ring mx-3 rounded-2xl py-2 md:mx-auto" : "py-1"
+          className={`mx-auto flex w-full max-w-6xl items-center justify-between gap-1.5 transition-all duration-300 sm:gap-3 ${
+            scrolled ? "glass glow-ring rounded-2xl px-2.5 py-2 sm:px-4" : "px-1 py-1 sm:px-2"
           }`}
         >
           {/* brand mark */}
-          <button onClick={() => go("home")} onMouseEnter={playHover} className="tap-target group flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl border border-[var(--border)] bg-[var(--card)] transition group-hover:border-[var(--accent)]">
-              <span className="gradient-text font-display text-sm font-extrabold">{profile.initials}</span>
+          <button
+            onClick={() => go("home")}
+            onMouseEnter={playHover}
+            className="tap-target group flex shrink-0 items-center gap-2"
+          >
+            <span className="grid h-8 w-8 place-items-center rounded-xl border border-[var(--border)] bg-[var(--card)] transition group-hover:border-[var(--accent)] sm:h-9 sm:w-9">
+              <span className="gradient-text font-display text-xs font-extrabold sm:text-sm">{profile.initials}</span>
             </span>
             <span className="hidden font-display text-sm font-bold tracking-tight sm:block">
               Shamsuddoha<span className="text-[var(--accent)]">.</span>
@@ -128,8 +140,8 @@ export default function Navbar() {
             ))}
           </div>
 
-          {/* controls */}
-          <div className="flex items-center gap-0.5">
+          {/* controls — fits cleanly even on 320px phones */}
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
             <button
               onClick={() => {
                 playClick();
@@ -137,36 +149,43 @@ export default function Navbar() {
               }}
               onMouseEnter={playHover}
               aria-label="Toggle language"
-              className="tap-target h-9 rounded-xl px-2.5 font-mono text-xs font-semibold text-[var(--fg-soft)] transition hover:bg-[var(--accent)]/12 hover:text-[var(--accent)]"
+              className="tap-target h-8 shrink-0 rounded-xl px-2 font-mono text-xs font-semibold text-[var(--fg-soft)] transition hover:bg-[var(--accent)]/12 hover:text-[var(--accent)] sm:h-9 sm:px-2.5"
             >
               {locale === "en" ? "বাং" : "EN"}
             </button>
+
             <NavIconBtn
               onClick={() => {
                 playClick();
                 toggleMode();
               }}
               onHover={playHover}
+              active={mode === "os"}
               label={
                 mode === "os"
                   ? `${ui.common.osMode[locale]} (${locale === "bn" ? "চালু" : "Active"})`
                   : `${ui.common.fastMode[locale]} (${locale === "bn" ? "চালু" : "Active"})`
               }
             >
-              {mode === "os" ? <Cpu size={17} className="text-[var(--accent)]" /> : <Gauge size={17} />}
+              {mode === "os" ? <Cpu size={16} /> : <Gauge size={16} />}
             </NavIconBtn>
-            <span className="hidden sm:inline-flex">
-              <NavIconBtn
-                onClick={() => {
-                  playClick();
-                  toggleSound();
-                }}
-                onHover={playHover}
-                label="Sound"
-              >
-                {sound ? <Volume2 size={17} /> : <VolumeX size={17} />}
-              </NavIconBtn>
-            </span>
+
+            <NavIconBtn
+              onClick={toggleSound}
+              onHover={playHover}
+              active={sound}
+              label={sound ? "Sound: On" : "Sound: Off"}
+            >
+              {sound ? (
+                <>
+                  <Volume2 size={16} />
+                  <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+                </>
+              ) : (
+                <VolumeX size={16} />
+              )}
+            </NavIconBtn>
+
             <NavIconBtn
               onClick={() => {
                 playClick();
@@ -183,11 +202,12 @@ export default function Navbar() {
                   exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
                   transition={{ duration: 0.22 }}
                 >
-                  {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+                  {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
                 </motion.span>
               </AnimatePresence>
             </NavIconBtn>
-            <span className="hidden sm:inline-flex">
+
+            <span className="hidden md:inline-flex">
               <NavIconBtn
                 onClick={() => {
                   playClick();
@@ -196,16 +216,17 @@ export default function Navbar() {
                 onHover={playHover}
                 label="Command palette (Ctrl+K)"
               >
-                <Command size={17} />
+                <Command size={16} />
               </NavIconBtn>
             </span>
+
             <button
               onClick={() => {
                 playClick();
                 setChatOpen(true);
               }}
               onMouseEnter={playHover}
-              className="btn-sheen tap-target ml-1 hidden items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-[var(--accent)] to-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-white shadow-md shadow-[var(--glow)] transition hover:scale-105 sm:flex xl:px-3.5"
+              className="btn-sheen tap-target ml-1 hidden items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-[var(--accent)] to-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-white shadow-md shadow-[var(--glow)] transition hover:scale-105 md:flex xl:px-3.5"
             >
               <Sparkles size={14} /> <span className="hidden xl:inline">{ui.hero.cta3[locale]}</span>
               <span className="xl:hidden">AI</span>
@@ -218,7 +239,7 @@ export default function Navbar() {
                 setOpen((v) => !v);
               }}
               aria-label="Menu"
-              className="tap-target grid h-9 w-9 place-items-center rounded-xl text-[var(--fg-soft)] transition hover:bg-[var(--accent)]/12 lg:hidden"
+              className="tap-target grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[var(--fg-soft)] transition hover:bg-[var(--accent)]/12 sm:h-9 sm:w-9 lg:hidden"
             >
               {open ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -242,7 +263,7 @@ export default function Navbar() {
               exit={{ x: "100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
               onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 top-0 h-full w-72 glass p-6 pt-24"
+              className="absolute right-0 top-0 h-[100dvh] w-[min(82vw,300px)] max-w-full overflow-y-auto glass p-6 pb-10 pt-20"
             >
               <div className="flex flex-col gap-1">
                 {NAV.map((id) => (
@@ -265,13 +286,10 @@ export default function Navbar() {
                 <Download size={16} /> {ui.hero.cta2[locale]}
               </a>
               <button
-                onClick={() => {
-                  playClick();
-                  toggleSound();
-                }}
+                onClick={toggleSound}
                 className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] px-3 py-2.5 text-sm font-medium text-[var(--fg-soft)]"
               >
-                {sound ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                {sound ? <Volume2 size={16} className="text-[var(--accent)]" /> : <VolumeX size={16} />}
                 {sound
                   ? locale === "bn"
                     ? "সাউন্ড চালু"

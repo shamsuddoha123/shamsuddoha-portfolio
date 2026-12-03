@@ -83,6 +83,7 @@ export default function LinkedInSection() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.94 }}
                 transition={{ duration: 0.32, delay: (i % 6) * 0.03 }}
+                className="min-w-0"
               >
                 <SpotlightCard className="h-full">
                   <a

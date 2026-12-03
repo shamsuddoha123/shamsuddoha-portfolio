@@ -29,7 +29,7 @@ const bengali = Hind_Siliguri({
   display: "swap",
 });
 
-const SITE = "https://shamsuddoha.vercel.app";
+const SITE = "https://shamsuddoha-portfolio.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

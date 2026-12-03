@@ -121,11 +121,11 @@ export default function About() {
             <div className="space-y-2.5">
               {facts.map((f) => {
                 const row = (
-                  <div className="group flex items-center gap-3 rounded-xl border border-transparent px-2 py-2 text-sm text-[var(--fg-soft)] transition hover:border-[var(--border)] hover:bg-[var(--bg-elev)]/70">
+                  <div className="group flex min-w-0 items-center gap-3 rounded-xl border border-transparent px-2 py-2 text-sm text-[var(--fg-soft)] transition hover:border-[var(--border)] hover:bg-[var(--bg-elev)]/70">
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] transition group-hover:bg-[var(--accent)] group-hover:text-white">
                       {f.icon}
                     </span>
-                    <span className="truncate">{f.label}</span>
+                    <span className="min-w-0 flex-1 truncate">{f.label}</span>
                     {f.href && (
                       <ArrowUpRight
                         size={14}

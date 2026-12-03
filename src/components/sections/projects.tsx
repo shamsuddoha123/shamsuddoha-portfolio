@@ -71,6 +71,7 @@ export default function Projects() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.94 }}
               transition={{ duration: 0.38, delay: (i % 6) * 0.04, ease: [0.22, 1, 0.36, 1] }}
+              className="min-w-0"
             >
               <Tilt className="h-full rounded-2xl" max={7} glare={false}>
                 <SpotlightCard className="h-full">

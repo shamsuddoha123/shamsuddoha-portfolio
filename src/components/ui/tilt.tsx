@@ -1,8 +1,9 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useApp } from "@/components/providers";
 
-// Pointer-driven 3D tilt wrapper. Disabled under reduced motion.
+// Zero-rerender GPU-accelerated 3D tilt wrapper. Mutates transform directly via
+// ref (skipping touch pointers & reduced motion) so cards never re-render on hover.
 export default function Tilt({
   children,
   className = "",
@@ -15,40 +16,48 @@ export default function Tilt({
   glare?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const glareRef = useRef<HTMLDivElement>(null);
   const { reducedMotion } = useApp();
-  const [style, setStyle] = useState<React.CSSProperties>({});
-  const [gl, setGl] = useState<React.CSSProperties>({ opacity: 0 });
 
-  const onMove = (e: React.MouseEvent) => {
-    if (reducedMotion || !ref.current) return;
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reducedMotion || e.pointerType === "touch" || !ref.current) return;
     const r = ref.current.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width;
     const py = (e.clientY - r.top) / r.height;
     const rx = (0.5 - py) * max;
     const ry = (px - 0.5) * max;
-    setStyle({ transform: `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.02)` });
-    if (glare)
-      setGl({
-        opacity: 1,
-        background: `radial-gradient(circle at ${px * 100}% ${py * 100}%, rgba(255,255,255,0.22), transparent 45%)`,
-      });
+    ref.current.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(1.015,1.015,1)`;
+    if (glare && glareRef.current) {
+      glareRef.current.style.opacity = "1";
+      glareRef.current.style.background = `radial-gradient(circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(255,255,255,0.2), transparent 45%)`;
+    }
   };
 
   const reset = () => {
-    setStyle({ transform: "perspective(900px) rotateX(0) rotateY(0) scale(1)" });
-    setGl({ opacity: 0 });
+    if (ref.current) {
+      ref.current.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)";
+    }
+    if (glareRef.current) {
+      glareRef.current.style.opacity = "0";
+    }
   };
 
   return (
     <div
       ref={ref}
-      onMouseMove={onMove}
-      onMouseLeave={reset}
-      style={{ transformStyle: "preserve-3d", transition: "transform 0.2s ease-out", ...style }}
-      className={`relative ${className}`}
+      onPointerMove={onMove}
+      onPointerLeave={reset}
+      style={{ transformStyle: "preserve-3d", transition: "transform 0.2s ease-out", willChange: "transform" }}
+      className={`relative min-w-0 max-w-full ${className}`}
     >
       {children}
-      {glare && <div style={{ transition: "opacity 0.3s", ...gl }} className="pointer-events-none absolute inset-0 rounded-[inherit]" />}
+      {glare && (
+        <div
+          ref={glareRef}
+          style={{ opacity: 0, transition: "opacity 0.28s ease-out" }}
+          className="pointer-events-none absolute inset-0 rounded-[inherit]"
+        />
+      )}
     </div>
   );
 }

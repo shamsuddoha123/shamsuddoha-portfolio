@@ -1,8 +1,9 @@
 "use client";
 // Global app state: theme (dark/light), locale (en/bn), experience mode (os/fast),
-// sound, and overlay toggles (chat, command palette). All persisted to localStorage.
+// studio soundscape (strictly OFF by default), and overlay toggles.
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import type { Locale } from "@/data/ui";
+import { soundEngine } from "@/lib/sound";
 
 type Theme = "dark" | "light";
 type Mode = "os" | "fast";
@@ -25,6 +26,7 @@ type AppState = {
   setBooted: (v: boolean) => void;
   playClick: () => void;
   playHover: () => void;
+  playTap: () => void;
 };
 
 const Ctx = createContext<AppState | null>(null);
@@ -77,7 +79,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     "os",
     (v): v is Mode => v === "os" || v === "fast"
   );
-  const [sound, setSound] = usePersisted<boolean>("ms-sound", false);
+  // Strictly OFF by default on every visit (never auto-plays audio unexpectedly)
+  const [sound, setSound] = useState<boolean>(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [booted, setBooted] = useState(false);
@@ -103,31 +106,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => mq.removeEventListener("change", set);
   }, []);
 
-  // tiny WebAudio blips — no asset files needed, respects sound flag
-  const beep = useCallback(
-    (freq: number, dur: number, vol: number) => {
-      if (!sound) return;
-      try {
-        const AC = window.AudioContext || (window as any).webkitAudioContext;
-        const ac = new AC();
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = "sine";
-        osc.frequency.value = freq;
-        gain.gain.value = vol;
-        osc.connect(gain);
-        gain.connect(ac.destination);
-        osc.start();
-        gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
-        osc.stop(ac.currentTime + dur);
-        setTimeout(() => ac.close(), dur * 1000 + 60);
-      } catch {}
-    },
-    [sound]
-  );
+  // Mute ambient sound cleanly when tab goes to background
+  useEffect(() => {
+    const onVis = () => soundEngine.setTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      soundEngine.setEnabled(false);
+    };
+  }, []);
 
-  const playClick = useCallback(() => beep(660, 0.08, 0.04), [beep]);
-  const playHover = useCallback(() => beep(880, 0.04, 0.02), [beep]);
+  const toggleSound = useCallback(() => {
+    setSound((prev) => {
+      const next = !prev;
+      soundEngine.setEnabled(next);
+      return next;
+    });
+  }, []);
+
+  const playClick = useCallback(() => soundEngine.playClick(), []);
+  const playHover = useCallback(() => soundEngine.playHover(), []);
+  const playTap = useCallback(() => soundEngine.playTap(), []);
 
   // keyboard: Cmd/Ctrl+K palette
   useEffect(() => {
@@ -157,12 +156,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     toggleTheme: () => setTheme(theme === "dark" ? "light" : "dark"),
     toggleLocale: () => setLocale(locale === "en" ? "bn" : "en"),
     toggleMode: () => setMode(mode === "os" ? "fast" : "os"),
-    toggleSound: () => setSound(!sound),
+    toggleSound,
     setChatOpen,
     setPaletteOpen,
     setBooted,
     playClick,
     playHover,
+    playTap,
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

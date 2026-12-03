@@ -20,11 +20,11 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative z-10 mt-14 border-t border-[var(--border)] bg-[var(--card)]/70 backdrop-blur-md">
-      <div className="mx-auto max-w-6xl px-4 py-14">
+    <footer className="relative z-10 mt-14 w-full overflow-x-clip border-t border-[var(--border)] bg-[var(--card)]/70 backdrop-blur-md">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:py-14">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           {/* brand */}
-          <div>
+          <div className="min-w-0">
             <button onClick={() => go("home")} className="font-display text-2xl font-extrabold tracking-tight">
               <span className="gradient-text">{profile.name[locale].split(" ").slice(-1)[0]}</span>
               <span className="text-[var(--accent)]">.</span>
@@ -75,7 +75,7 @@ export default function Footer() {
           </div>
 
           {/* contact */}
-          <div>
+          <div className="min-w-0">
             <h4 className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">
               {ui.nav.contact[locale]}
             </h4>
@@ -85,7 +85,7 @@ export default function Footer() {
                   href={gmailHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition hover:text-[var(--accent)]"
+                  className="break-all transition hover:text-[var(--accent)] sm:break-normal"
                 >
                   {profile.email}
                 </a>

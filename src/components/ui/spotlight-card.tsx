@@ -1,9 +1,9 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useApp } from "@/components/providers";
 
-// Pointer-tracking spotlight surface that paints a subtle luminous bloom under
-// the cursor — works cleanly in BOTH dark obsidian and light alabaster themes.
+// Zero-rerender pointer-tracking spotlight card: mutates CSS custom properties
+// directly on the DOM node so hover never triggers React re-renders.
 export default function SpotlightCard({
   children,
   className = "",
@@ -15,35 +15,37 @@ export default function SpotlightCard({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { reducedMotion } = useApp();
-  const [pos, setPos] = useState({ x: 0, y: 0, active: false });
 
-  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reducedMotion || !ref.current) return;
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reducedMotion || e.pointerType === "touch" || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    setPos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-      active: true,
-    });
+    ref.current.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    ref.current.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    ref.current.style.setProperty("--spot-o", "1");
+  };
+
+  const onLeave = () => {
+    if (ref.current) ref.current.style.setProperty("--spot-o", "0");
   };
 
   return (
     <div
       ref={ref}
-      onMouseMove={onMove}
-      onMouseLeave={() => setPos((p) => ({ ...p, active: false }))}
-      className={`group/spot relative overflow-hidden rounded-2xl glass transition-all duration-300 hover:border-[var(--border-strong)] ${className}`}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      style={{ ["--spot-size" as string]: `${spotlightSize}px` }}
+      className={`group/spot relative min-w-0 max-w-full overflow-hidden rounded-2xl glass transition-[border-color,box-shadow] duration-300 hover:border-[var(--border-strong)] ${className}`}
     >
-      {/* Pointer-following soft studio spotlight */}
       <div
         aria-hidden
         className="pointer-events-none absolute -inset-px rounded-[inherit] transition-opacity duration-300"
         style={{
-          opacity: pos.active ? 1 : 0,
-          background: `radial-gradient(${spotlightSize}px circle at ${pos.x}px ${pos.y}px, var(--spotlight), transparent 65%)`,
+          opacity: "var(--spot-o, 0)",
+          background:
+            "radial-gradient(var(--spot-size, 320px) circle at var(--mx, 50%) var(--my, 50%), var(--spotlight), transparent 65%)",
         }}
       />
-      <div className="relative z-10 h-full">{children}</div>
+      <div className="relative z-10 h-full min-w-0">{children}</div>
     </div>
   );
 }
