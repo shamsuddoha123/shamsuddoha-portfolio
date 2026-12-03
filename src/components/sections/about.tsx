@@ -91,8 +91,10 @@ export default function About() {
                 <motion.div
                   key={idx}
                   whileHover={{ y: -4 }}
+                  whileTap={{ y: -3, scale: 0.98 }}
                   transition={{ type: "spring", stiffness: 360, damping: 24 }}
                   onMouseEnter={playHover}
+                  data-touch
                   className="group rounded-xl border border-[var(--border)] bg-[var(--bg-elev)]/65 p-4 transition-colors hover:border-[var(--accent)]/50"
                 >
                   <span className="mb-3 grid h-9 w-9 place-items-center rounded-lg bg-[var(--accent)]/12 text-[var(--accent)] transition-transform duration-300 group-hover:scale-110 group-hover:bg-[var(--accent)] group-hover:text-white">
@@ -191,6 +193,7 @@ export default function About() {
             <SpotlightCard className="p-4 text-center sm:p-5">
               <motion.div
                 whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 1.05 }}
                 transition={{ type: "spring", stiffness: 320, damping: 20 }}
                 className="gradient-text font-display text-3xl font-extrabold sm:text-4xl md:text-5xl"
               >

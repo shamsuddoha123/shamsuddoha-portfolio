@@ -2,18 +2,18 @@
 import { useEffect, useRef } from "react";
 import { useApp } from "@/components/providers";
 
-// Interactive two-part cursor supporting BOTH desktop mouse AND mobile touch!
-// On mouse: glides smoothly and grows over interactive controls.
-// On touch: appears under your fingertip on tap/drag with trailing spring ring
-// and fades out cleanly after lifting your finger. 0% CPU when idle.
+// Interactive two-part cursor + global touch-hover enhancer supporting BOTH
+// desktop mouse AND mobile touch screens!
+// - On mouse: glides smoothly and grows over interactive controls.
+// - On mobile touch: follows fingertip on tap/drag AND applies `.is-touched` to
+//   touched interactive cards/buttons/links/pills/groups so ALL hover colors,
+//   lifts, border glows, and group-hover transitions fire crisply on touch!
 export default function Cursor() {
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const { reducedMotion } = useApp();
 
   useEffect(() => {
-    if (reducedMotion) return;
-
     let rx = -100,
       ry = -100,
       x = -100,
@@ -21,8 +21,51 @@ export default function Cursor() {
     let raf = 0;
     let running = false;
     let fadeTimer: ReturnType<typeof setTimeout> | null = null;
+    let touchClearTimer: ReturnType<typeof setTimeout> | null = null;
+    let touchedEls: HTMLElement[] = [];
+
+    const clearTouched = () => {
+      if (touchClearTimer) {
+        clearTimeout(touchClearTimer);
+        touchClearTimer = null;
+      }
+      for (const el of touchedEls) {
+        el.classList.remove("is-touched");
+      }
+      touchedEls = [];
+    };
+
+    const markTouchedAt = (cx: number, cy: number) => {
+      const hit = document.elementFromPoint(cx, cy);
+      const next: HTMLElement[] = [];
+      let node = hit instanceof HTMLElement ? hit : null;
+
+      // Walk up ancestors to activate the touched pill/button/link AND enclosing .group card
+      let depth = 0;
+      while (node && node !== document.body && depth < 10) {
+        if (
+          node.matches(
+            "a, button, .group, .btn-sheen, [data-touch], span.rounded-lg, span.rounded-full"
+          )
+        ) {
+          next.push(node);
+        }
+        node = node.parentElement;
+        depth += 1;
+      }
+
+      // Remove .is-touched from previously active nodes no longer under finger
+      for (const el of touchedEls) {
+        if (!next.includes(el)) el.classList.remove("is-touched");
+      }
+      for (const el of next) {
+        el.classList.add("is-touched");
+      }
+      touchedEls = next;
+    };
 
     const show = () => {
+      if (reducedMotion) return;
       if (fadeTimer) {
         clearTimeout(fadeTimer);
         fadeTimer = null;
@@ -56,6 +99,7 @@ export default function Cursor() {
     };
 
     const startTick = () => {
+      if (reducedMotion) return;
       if (!running) {
         running = true;
         raf = requestAnimationFrame(tick);
@@ -63,6 +107,7 @@ export default function Cursor() {
     };
 
     const updatePoint = (cx: number, cy: number, target: EventTarget | null, snapRing = false) => {
+      if (reducedMotion) return;
       x = cx;
       y = cy;
       if (snapRing) {
@@ -84,20 +129,30 @@ export default function Cursor() {
     };
     const onMouseLeave = () => scheduleHide(100);
 
-    // Mobile touch support — follows fingertip smoothly on tap and drag
+    // Mobile touch support — illuminates hovered/touched cards, buttons & pills + trails cursor
     const onTouchStart = (e: TouchEvent) => {
       const t = e.touches[0];
       if (!t) return;
+      if (touchClearTimer) {
+        clearTimeout(touchClearTimer);
+        touchClearTimer = null;
+      }
+      markTouchedAt(t.clientX, t.clientY);
       updatePoint(t.clientX, t.clientY, e.target, true);
       ring.current?.classList.add("hovering");
     };
+
     const onTouchMove = (e: TouchEvent) => {
       const t = e.touches[0];
       if (!t) return;
+      markTouchedAt(t.clientX, t.clientY);
       updatePoint(t.clientX, t.clientY, e.target, false);
     };
+
     const onTouchEnd = () => {
       scheduleHide(380);
+      if (touchClearTimer) clearTimeout(touchClearTimer);
+      touchClearTimer = setTimeout(clearTouched, 420);
     };
 
     window.addEventListener("mousemove", onMouseMove, { passive: true });
@@ -108,6 +163,7 @@ export default function Cursor() {
     window.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
     return () => {
+      clearTouched();
       if (fadeTimer) clearTimeout(fadeTimer);
       window.removeEventListener("mousemove", onMouseMove);
       document.removeEventListener("mouseleave", onMouseLeave);

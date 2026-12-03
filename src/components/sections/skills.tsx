@@ -40,6 +40,7 @@ export default function Skills() {
                 <div className="flex items-center gap-3">
                   <motion.span
                     whileHover={{ rotate: 12, scale: 1.1 }}
+                    whileTap={{ rotate: 12, scale: 1.08 }}
                     transition={{ type: "spring", stiffness: 360, damping: 18 }}
                     className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/10 text-[var(--accent)] transition-colors group-hover:bg-[var(--accent)] group-hover:text-white"
                   >
@@ -59,8 +60,10 @@ export default function Skills() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.35, delay: idx * 0.025 }}
                     whileHover={{ y: -3, scale: 1.05 }}
+                    whileTap={{ y: -3, scale: 1.05 }}
                     onMouseEnter={playHover}
-                    className="inline-flex cursor-default items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-elev)]/75 px-2.5 py-1.5 text-xs font-medium text-[var(--fg-soft)] transition-colors hover:border-[var(--accent)] hover:text-[var(--fg)]"
+                    data-touch
+                    className="inline-flex cursor-default items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-elev)]/75 px-2.5 py-1.5 text-xs font-medium text-[var(--fg-soft)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)]/10 hover:text-[var(--fg)]"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />
                     {item}

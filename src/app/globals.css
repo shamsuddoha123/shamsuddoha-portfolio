@@ -3,6 +3,9 @@
 /* class-based dark mode (Tailwind v4) */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Enable hover & group-hover effects on BOTH desktop mouse AND mobile touch screens */
+@custom-variant hover (&:hover, &:active, &.is-touched);
+
 /* ---- bespoke studio design tokens ---- */
 /* Light: Warm Alabaster Paper · Deep Ink · Swiss Vermilion & Deep Pine-Teal */
 :root {
@@ -229,7 +232,9 @@ h3,
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.btn-sheen:hover::after {
+.btn-sheen:hover::after,
+.btn-sheen:active::after,
+.btn-sheen.is-touched::after {
   transform: translate3d(120%, 0, 0) skewX(-20deg);
 }
 

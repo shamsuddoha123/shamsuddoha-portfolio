@@ -117,8 +117,10 @@ export default function Education() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.35, delay: idx * 0.025 }}
                     whileHover={{ y: -2, scale: 1.04 }}
+                    whileTap={{ y: -2, scale: 1.05 }}
                     onMouseEnter={playHover}
-                    className="cursor-default rounded-lg border border-[var(--border)] bg-[var(--bg-elev)]/75 px-3 py-1.5 text-xs font-medium text-[var(--fg-soft)] transition hover:border-[var(--accent)] hover:text-[var(--fg)]"
+                    data-touch
+                    className="cursor-default rounded-lg border border-[var(--border)] bg-[var(--bg-elev)]/75 px-3 py-1.5 text-xs font-medium text-[var(--fg-soft)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)]/10 hover:text-[var(--fg)]"
                   >
                     {c}
                   </motion.span>

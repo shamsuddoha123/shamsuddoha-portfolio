@@ -109,6 +109,7 @@ export default function Footer() {
             onClick={() => go("home")}
             onMouseEnter={playHover}
             whileHover={{ y: -3 }}
+            whileTap={{ y: -2, scale: 0.96 }}
             className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elev)]/70 px-4 py-2 text-xs font-medium text-[var(--fg-soft)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             <ArrowUp size={14} /> {locale === "bn" ? "উপরে" : "Back to top"}

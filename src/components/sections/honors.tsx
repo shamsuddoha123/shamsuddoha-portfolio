@@ -64,12 +64,15 @@ export default function Honors() {
                 <SpotlightCard className="h-full">
                   <motion.div
                     whileHover={{ y: -3 }}
+                    whileTap={{ y: -3, scale: 0.985 }}
                     onMouseEnter={playHover}
+                    data-touch
                     className="group relative flex h-full flex-col p-6"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <motion.div
                         whileHover={{ rotate: -8, scale: 1.08 }}
+                        whileTap={{ rotate: -8, scale: 1.08 }}
                         transition={{ type: "spring", stiffness: 360, damping: 18 }}
                         className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl shadow-lg ${k.iconCls}`}
                       >
