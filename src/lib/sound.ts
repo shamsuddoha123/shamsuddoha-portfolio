@@ -1,38 +1,60 @@
 // Pure WebAudio studio sound engine for the portfolio — zero external audio
-// downloads, instant load, mobile-safe AudioContext unlock, auto-pauses when
-// the tab is hidden, and strictly OFF by default until toggled on.
+// downloads, instant load, mobile-safe AudioContext unlock, DynamicsCompressor
+// mastering so it sounds loud, warm & clear on phone and laptop speakers,
+// auto-pauses when the tab is hidden, and strictly OFF by default.
 
 class StudioSoundEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private ambientGain: GainNode | null = null;
-  private ambientTimer: ReturnType<typeof setInterval> | null = null;
-  private ambientOscs: OscillatorNode[] = [];
+  private chordTimer: ReturnType<typeof setInterval> | null = null;
+  private melodyTimer: ReturnType<typeof setInterval> | null = null;
+  private activeNodes: OscillatorNode[] = [];
   private enabled = false;
   private lastHoverAt = 0;
   private chordIndex = 0;
+  private noteStep = 0;
 
-  // Warm, peaceful studio jazz-ambient voicings (Cmaj9 -> Am9 -> Fmaj9 -> G6/9)
+  // Mid-register warm studio voicings (tuned for phone & laptop speaker clarity: 220Hz–880Hz)
   private readonly chords: number[][] = [
-    [130.81, 196.0, 246.94, 293.66, 329.63], // Cmaj9
-    [110.0, 164.81, 196.0, 246.94, 261.63],  // Am9
-    [174.61, 220.0, 261.63, 329.63, 392.0],  // Fmaj9
-    [196.0, 246.94, 293.66, 329.63, 440.0],  // G6/9
+    [261.63, 329.63, 392.0, 493.88, 587.33], // Cmaj9
+    [220.0, 261.63, 329.63, 392.0, 493.88],  // Am9
+    [174.61, 261.63, 329.63, 349.23, 440.0], // Fmaj7
+    [196.0, 293.66, 329.63, 392.0, 440.0],   // G6/9
   ];
 
-  // C major pentatonic bell frequencies for gentle atmospheric sparkle notes
+  // Peaceful studio arpeggio motifs paired to each chord
+  private readonly motifs: number[][] = [
+    [523.25, 659.25, 783.99, 987.77, 783.99, 659.25], // Cmaj9
+    [440.0, 523.25, 659.25, 783.99, 659.25, 523.25],  // Am9
+    [349.23, 523.25, 659.25, 880.0, 659.25, 523.25],  // Fmaj7
+    [392.0, 587.33, 659.25, 783.99, 659.25, 587.33],  // G6/9
+  ];
+
   private readonly bells: number[] = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
     try {
       if (!this.ctx) {
-        const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const AC =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         if (!AC) return null;
         this.ctx = new AC();
+
+        // Gentle mastering compressor keeps volume rich & clear without clipping
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 18;
+        comp.ratio.value = 4;
+        comp.attack.value = 0.005;
+        comp.release.value = 0.18;
+
         this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.value = 0.85;
-        this.masterGain.connect(this.ctx.destination);
+        this.masterGain.gain.value = 0.95;
+        this.masterGain.connect(comp);
+        comp.connect(this.ctx.destination);
       }
       if (this.ctx.state === "suspended") {
         void this.ctx.resume();
@@ -60,14 +82,22 @@ class StudioSoundEngine {
     if (!this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
-    this.masterGain.gain.setTargetAtTime(hidden ? 0.0001 : 0.85, now, 0.15);
+    this.masterGain.gain.setTargetAtTime(hidden ? 0.0001 : 0.95, now, 0.12);
+  }
+
+  private trackOsc(osc: OscillatorNode): void {
+    this.activeNodes.push(osc);
+    osc.onended = () => {
+      const i = this.activeNodes.indexOf(osc);
+      if (i >= 0) this.activeNodes.splice(i, 1);
+    };
   }
 
   private playWelcomeChime(): void {
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) return;
     const now = ctx.currentTime;
-    const notes = [392.0, 523.25, 659.25, 783.99]; // G4 C5 E5 G5 warm rising chime
+    const notes = [392.0, 523.25, 659.25, 783.99];
     notes.forEach((freq, idx) => {
       const t = now + idx * 0.065;
       const osc = ctx.createOscillator();
@@ -75,12 +105,12 @@ class StudioSoundEngine {
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, t);
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(0.11, t + 0.018);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      gain.gain.linearRampToValueAtTime(0.28, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
       osc.connect(gain);
       gain.connect(this.masterGain!);
       osc.start(t);
-      osc.stop(t + 0.6);
+      osc.stop(t + 0.7);
     });
   }
 
@@ -92,15 +122,15 @@ class StudioSoundEngine {
       const t = now + idx * 0.055;
       const osc = this.ctx!.createOscillator();
       const gain = this.ctx!.createGain();
-      osc.type = "sine";
+      osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, t);
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(0.08, t + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      gain.gain.linearRampToValueAtTime(0.18, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
       osc.connect(gain);
       gain.connect(this.masterGain!);
       osc.start(t);
-      osc.stop(t + 0.25);
+      osc.stop(t + 0.28);
     });
   }
 
@@ -111,13 +141,13 @@ class StudioSoundEngine {
 
     const amb = ctx.createGain();
     amb.gain.setValueAtTime(0.0001, ctx.currentTime);
-    amb.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 1.4);
+    amb.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 0.9);
 
-    // Warm low-pass filter makes the ambient pad silky & unobtrusive
+    // Warm studio low-pass filter wide enough (1900Hz) for crisp speaker presence
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(640, ctx.currentTime);
-    filter.Q.setValueAtTime(0.7, ctx.currentTime);
+    filter.frequency.setValueAtTime(1900, ctx.currentTime);
+    filter.Q.setValueAtTime(0.6, ctx.currentTime);
 
     amb.connect(filter);
     filter.connect(this.masterGain);
@@ -127,64 +157,88 @@ class StudioSoundEngine {
       if (!this.enabled || !this.ctx || !this.ambientGain) return;
       const now = this.ctx.currentTime;
       const chord = this.chords[this.chordIndex % this.chords.length];
-      this.chordIndex += 1;
 
       chord.forEach((freq, idx) => {
         const osc = this.ctx!.createOscillator();
         const noteGain = this.ctx!.createGain();
-        osc.type = idx === 0 ? "sine" : "triangle";
-        // Tiny warm analog detune
-        osc.frequency.setValueAtTime(freq * (1 + (idx % 2 === 0 ? 0.0012 : -0.0012)), now);
+        // Mix triangle & soft sawtooth for warm Rhodes-like harmonics audible on phones
+        osc.type = idx % 2 === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq * (1 + (idx % 2 === 0 ? 0.0014 : -0.0014)), now);
 
-        const peak = idx === 0 ? 0.14 : 0.065;
+        const peak = idx === 0 ? 0.22 : 0.14;
         noteGain.gain.setValueAtTime(0.0001, now);
-        noteGain.gain.linearRampToValueAtTime(peak, now + 1.8);
-        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 6.2);
+        noteGain.gain.linearRampToValueAtTime(peak, now + 1.1);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.6);
 
         osc.connect(noteGain);
         noteGain.connect(this.ambientGain!);
         osc.start(now);
-        osc.stop(now + 6.4);
-        this.ambientOscs.push(osc);
-        osc.onended = () => {
-          const i = this.ambientOscs.indexOf(osc);
-          if (i >= 0) this.ambientOscs.splice(i, 1);
-        };
+        osc.stop(now + 5.8);
+        this.trackOsc(osc);
       });
-
-      // Delicate harmonic Rhodes sparkle droplet mid-chord
-      const bellFreq = this.bells[(this.chordIndex * 2) % this.bells.length];
-      const bellTime = now + 2.2;
-      const bellOsc = this.ctx.createOscillator();
-      const bellGain = this.ctx.createGain();
-      bellOsc.type = "sine";
-      bellOsc.frequency.setValueAtTime(bellFreq, bellTime);
-      bellGain.gain.setValueAtTime(0.0001, bellTime);
-      bellGain.gain.linearRampToValueAtTime(0.045, bellTime + 0.03);
-      bellGain.gain.exponentialRampToValueAtTime(0.0001, bellTime + 1.8);
-      bellOsc.connect(bellGain);
-      bellGain.connect(this.ambientGain);
-      bellOsc.start(bellTime);
-      bellOsc.stop(bellTime + 1.9);
-      this.ambientOscs.push(bellOsc);
     };
 
+    const triggerMelodyNote = () => {
+      if (!this.enabled || !this.ctx || !this.ambientGain) return;
+      const now = this.ctx.currentTime;
+      const motif = this.motifs[this.chordIndex % this.motifs.length];
+      const freq = motif[this.noteStep % motif.length];
+      this.noteStep += 1;
+
+      // Main warm electric-piano pluck + delicate echo repeat 0.34s later
+      [
+        { delay: 0, peak: 0.24, decay: 1.35 },
+        { delay: 0.34, peak: 0.09, decay: 0.95 },
+      ].forEach(({ delay, peak, decay }) => {
+        const t = now + delay;
+        const osc = this.ctx!.createOscillator();
+        const gain = this.ctx!.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(peak, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+
+        osc.connect(gain);
+        gain.connect(this.ambientGain!);
+        osc.start(t);
+        osc.stop(t + decay + 0.08);
+        this.trackOsc(osc);
+      });
+    };
+
+    this.chordIndex = 0;
+    this.noteStep = 0;
     triggerPadChord();
-    this.ambientTimer = setInterval(triggerPadChord, 4800);
+    setTimeout(() => {
+      if (this.enabled) triggerMelodyNote();
+    }, 380);
+
+    this.chordTimer = setInterval(() => {
+      this.chordIndex = (this.chordIndex + 1) % this.chords.length;
+      triggerPadChord();
+    }, 4800);
+
+    this.melodyTimer = setInterval(triggerMelodyNote, 1200);
   }
 
   private stopAmbient(): void {
-    if (this.ambientTimer) {
-      clearInterval(this.ambientTimer);
-      this.ambientTimer = null;
+    if (this.chordTimer) {
+      clearInterval(this.chordTimer);
+      this.chordTimer = null;
+    }
+    if (this.melodyTimer) {
+      clearInterval(this.melodyTimer);
+      this.melodyTimer = null;
     }
     if (this.ambientGain && this.ctx) {
       const now = this.ctx.currentTime;
       const refGain = this.ambientGain;
       refGain.gain.cancelScheduledValues(now);
-      refGain.gain.setTargetAtTime(0.0001, now, 0.14);
-      const oscs = [...this.ambientOscs];
-      this.ambientOscs = [];
+      refGain.gain.setTargetAtTime(0.0001, now, 0.12);
+      const oscs = [...this.activeNodes];
+      this.activeNodes = [];
       setTimeout(() => {
         oscs.forEach((o) => {
           try {
@@ -194,12 +248,12 @@ class StudioSoundEngine {
         try {
           refGain.disconnect();
         } catch {}
-      }, 450);
+      }, 420);
     }
     this.ambientGain = null;
   }
 
-  // Tactile crisp studio pop-click for buttons, filters, nav
+  // Tactile crisp studio click for buttons, filters, nav
   public playClick(): void {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
@@ -209,20 +263,20 @@ class StudioSoundEngine {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "triangle";
-    osc.frequency.setValueAtTime(620, now);
-    osc.frequency.exponentialRampToValueAtTime(340, now + 0.075);
+    osc.frequency.setValueAtTime(640, now);
+    osc.frequency.exponentialRampToValueAtTime(360, now + 0.08);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.15, now + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+    gain.gain.linearRampToValueAtTime(0.26, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
 
     osc.connect(gain);
     gain.connect(this.masterGain);
     osc.start(now);
-    osc.stop(now + 0.11);
+    osc.stop(now + 0.13);
   }
 
-  // Delicate crystalline micro-tick for hovers (throttled so fast sweeps stay silky)
+  // Soft audible crystalline micro-tick for hovers
   public playHover(): void {
     if (!this.enabled) return;
     const tMs = performance.now();
@@ -237,19 +291,19 @@ class StudioSoundEngine {
     const gain = ctx.createGain();
     osc.type = "sine";
     osc.frequency.setValueAtTime(980, now);
-    osc.frequency.exponentialRampToValueAtTime(1240, now + 0.045);
+    osc.frequency.exponentialRampToValueAtTime(1260, now + 0.045);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.055, now + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
 
     osc.connect(gain);
     gain.connect(this.masterGain);
     osc.start(now);
-    osc.stop(now + 0.065);
+    osc.stop(now + 0.07);
   }
 
-  // Pleasant ripple tone for touch / canvas taps
+  // Clear pentatonic ripple bell for touch / canvas taps
   public playTap(): void {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
@@ -259,17 +313,17 @@ class StudioSoundEngine {
 
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = "sine";
+    osc.type = "triangle";
     osc.frequency.setValueAtTime(freq, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.075, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+    gain.gain.linearRampToValueAtTime(0.18, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
 
     osc.connect(gain);
     gain.connect(this.masterGain);
     osc.start(now);
-    osc.stop(now + 0.4);
+    osc.stop(now + 0.46);
   }
 }
 
