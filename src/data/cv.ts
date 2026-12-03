@@ -192,6 +192,7 @@ export const projects: Project[] = [
     category: { en: "Mobile", bn: "মোবাইল" },
     tagline: { en: "Weather Forecast App", bn: "আবহাওয়া পূর্বাভাস অ্যাপ" },
     stack: ["Flutter", "Riverpod", "OpenWeather API", "Geolocator"],
+    link: "https://github.com/shamsuddoha123/Weather-App",
     points: [
       { en: "Auto-detects location; shows temperature, humidity, pressure, wind with 24-hour & 5-day forecasts and city search.", bn: "লোকেশন অটো-শনাক্ত; তাপমাত্রা, আর্দ্রতা, চাপ, বাতাসসহ ২৪-ঘণ্টা ও ৫-দিনের পূর্বাভাস এবং শহর সার্চ।" },
       { en: "Polished UX: shimmer loading, cached images, micro-animations and a persisted light/dark theme.", bn: "পরিশীলিত UX: শিমার লোডিং, ক্যাশড ইমেজ, মাইক্রো-অ্যানিমেশন ও সংরক্ষিত লাইট/ডার্ক থিম।" },
